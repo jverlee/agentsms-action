@@ -1,0 +1,28 @@
+name: AgentSMS text message
+description: Text your own phone when a workflow fails or finishes. Free for 3 texts a day, US numbers only.
+author: AgentSMS
+branding:
+  icon: message-square
+  color: green
+inputs:
+  api-key:
+    description: Your AgentSMS key, saved as a repository secret.
+    required: true
+  message:
+    description: The text to send, up to 480 characters. Leave it out to send "<workflow> failed on <branch>" with a link to the run.
+    required: false
+    default: ""
+  to:
+    description: The name of someone who has agreed to get your texts (Pro). Leave it out to text yourself.
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Send the text
+      shell: bash
+      env:
+        AGENTSMS_KEY: ${{ inputs.api-key }}
+        AGENTSMS_MESSAGE: ${{ inputs.message }}
+        AGENTSMS_TO: ${{ inputs.to }}
+      run: bash "$GITHUB_ACTION_PATH/send.sh"
